@@ -42,6 +42,11 @@ func RemoveAllObjects(bucketName string) error {
 	return nil
 }
 
+// BucketExists 检查桶是否存在（已导出供 handler 使用）
+func BucketExistsFunc(bucketName string) (bool, error) {
+	return GetClient().BucketExists(context.Background(), bucketName)
+}
+
 // getObjectsCh 获取对象列表通道
 func getObjectsCh(bucketName string) <-chan minio.ObjectInfo {
 	ch := make(chan minio.ObjectInfo)

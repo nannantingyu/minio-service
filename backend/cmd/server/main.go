@@ -42,6 +42,15 @@ func main() {
 		authGroup.GET("/me", auth.AuthRequired(), handler.GetMe)
 	}
 
+	// Object routes
+	objects := r.Group("/api/buckets/:bucket/objects", auth.AuthRequired())
+	{
+		objects.GET("", handler.ListObjectsHandler)
+		objects.POST("", handler.UploadObjectHandler)
+		objects.GET("/download", handler.DownloadObjectHandler)
+		objects.DELETE("", handler.DeleteObjectsHandler)
+	}
+
 	log.Printf("Server starting on port %s", port)
 	if err := r.Run(":"+port); err != nil {
 		log.Fatal(err)
