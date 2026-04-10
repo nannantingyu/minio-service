@@ -32,3 +32,8 @@ func InitMinioClient() error {
 func GetClient() *minio.Client {
 	return minioClient
 }
+
+// GetCoreClient 获取 MinIO Core 客户端实例（用于分片上传等底层操作）
+func GetCoreClient() *minio.Core {
+	return &minio.Core{Client: minioClient}
+}

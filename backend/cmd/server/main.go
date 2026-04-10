@@ -51,6 +51,14 @@ func main() {
 		objects.DELETE("", handler.DeleteObjectsHandler)
 	}
 
+	// 分片上传路由
+	multipart := r.Group("/api/buckets/:bucket/objects/multipart", auth.AuthRequired())
+	{
+		multipart.POST("/init", handler.InitMultipartUploadHandler)
+		multipart.POST("/upload", handler.UploadPartHandler)
+		multipart.POST("/complete", handler.CompleteMultipartUploadHandler)
+	}
+
 	log.Printf("Server starting on port %s", port)
 	if err := r.Run(":"+port); err != nil {
 		log.Fatal(err)

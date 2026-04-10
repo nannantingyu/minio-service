@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"minio-backend/internal/proxy"
+	"minio-backend/internal/upload"
 
 	"github.com/gin-gonic/gin"
 	"github.com/minio/minio-go/v7"
@@ -167,4 +168,95 @@ func DeleteObjectsHandler(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"deleted": deleted, "errors": errors})
+}
+
+// InitMultipartUploadHandler 初始化分片上传处理器
+func InitMultipartUploadHandler(c *gin.Context) {
+	bucket := c.Param("bucket")
+	var req upload.InitMultipartRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	contentType := req.ContentType
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+
+	multipart, err := upload.InitMultipartUpload(bucket, req.Key, contentType)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	// 计算分片大小（默认 5MB）
+	partSize := int64(5 * 1024 * 1024)
+	if req.Size > 0 {
+		partSize = upload.CalculatePartSize(req.Size)
+	}
+
+	c.JSON(http.StatusOK, upload.InitMultipartResponse{
+		UploadID: multipart.UploadID,
+		PartSize: partSize,
+	})
+}
+
+// UploadPartHandler 上传分片处理器
+func UploadPartHandler(c *gin.Context) {
+	bucket := c.Param("bucket")
+	key := c.Query("key")
+	var req upload.UploadPartRequest
+
+	if err := c.ShouldBindQuery(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	body := c.Request.Body
+	defer body.Close()
+
+	etag, err := upload.UploadPart(bucket, key, req.UploadID, req.PartNumber, body, c.Request.ContentLength)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, upload.UploadPartResponse{
+		ETag:       etag,
+		PartNumber: req.PartNumber,
+	})
+}
+
+// CompleteMultipartUploadHandler 完成分片上传处理器
+func CompleteMultipartUploadHandler(c *gin.Context) {
+	bucket := c.Param("bucket")
+	key := c.Query("key")
+	var req upload.CompleteRequest
+
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	parts := make([]minio.CompletePart, len(req.Parts))
+	for i, part := range req.Parts {
+		parts[i] = minio.CompletePart{
+			PartNumber: part.PartNumber,
+			ETag:       part.ETag,
+		}
+	}
+
+	info, err := upload.CompleteMultipartUpload(bucket, key, req.UploadID, parts)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"key":  key,
+		"size": info.Size,
+		"etag": info.ETag,
+	})
 }
