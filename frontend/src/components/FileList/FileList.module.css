@@ -1,0 +1,102 @@
+.container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+}
+
+.bulkActions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: #fef2f2;
+  border-bottom: 1px solid #fee2e2;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background: #f3f4f6;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6b7280;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.nameCol {
+  flex: 1;
+}
+
+.sizeCol {
+  width: 100px;
+}
+
+.dateCol {
+  width: 180px;
+}
+
+.body {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #f3f4f6;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.row:hover {
+  background: #f9fafb;
+}
+
+.row.selected {
+  background: #eff6ff;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.icon {
+  font-size: 1.25rem;
+  margin-right: 0.75rem;
+}
+
+.name {
+  flex: 1;
+  font-size: 0.875rem;
+  color: #1f2937;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.size {
+  width: 100px;
+  font-size: 0.875rem;
+  color: #6b7280;
+  text-align: right;
+  padding-right: 1rem;
+}
+
+.date {
+  width: 180px;
+  font-size: 0.875rem;
+  color: #6b7280;
+}
