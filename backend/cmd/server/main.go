@@ -1,0 +1,34 @@
+package main
+
+import (
+	"log"
+	"os"
+
+	"minio-backend/internal/middleware"
+
+	"github.com/gin-gonic/gin"
+)
+
+func main() {
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
+	r := gin.Default()
+
+	// Apply middleware
+	r.Use(middleware.CORS())
+	r.Use(middleware.Logger())
+	r.Use(middleware.Recovery())
+
+	// Health check
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(200, gin.H{"status": "ok"})
+	})
+
+	log.Printf("Server starting on port %s", port)
+	if err := r.Run(":"+port); err != nil {
+		log.Fatal(err)
+	}
+}
