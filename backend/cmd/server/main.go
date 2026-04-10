@@ -7,11 +7,17 @@ import (
 	"minio-backend/internal/auth"
 	"minio-backend/internal/handler"
 	"minio-backend/internal/middleware"
+	"minio-backend/internal/proxy"
 
 	"github.com/gin-gonic/gin"
 )
 
 func main() {
+	// Initialize MinIO client
+	if err := proxy.InitMinioClient(); err != nil {
+		log.Fatalf("Failed to initialize MinIO client: %v", err)
+	}
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
