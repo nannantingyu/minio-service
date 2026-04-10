@@ -1,9 +1,8 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react'
+import { useState, useRef, useCallback } from 'react'
 import { Button } from '../Button/Button'
 import { Modal } from '../Modal/Modal'
-import { useFileStore } from '../../stores/fileStore'
 import { useMultipartUpload } from '../../features/upload/useMultipartUpload'
-import { formatUploadProgress, getFileIcon, shouldUseMultipart } from '../../features/upload/utils'
+import { formatUploadProgress, getFileIcon } from '../../features/upload/utils'
 
 interface FileUploaderProps {
   bucket: string
@@ -16,13 +15,12 @@ export function FileUploader({ bucket, isOpen, onClose }: FileUploaderProps) {
   const [currentPath, setCurrentPath] = useState('')
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const { uploadFile: storeUploadFile } = useFileStore()
   const { tasks, isUploading, createTask, uploadFile: uploadTask, removeTask, clearCompleted } = useMultipartUpload()
 
   const handleFiles = useCallback((files: FileList | null) => {
     if (!files || !bucket) return
 
-    files.forEach((file) => {
+    Array.from(files).forEach((file: File) => {
       const key = currentPath ? `${currentPath}${file.name}` : file.name
       const taskId = createTask(file, bucket, key)
       uploadTask(taskId)

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import { Modal } from '../Modal/Modal'
 import { Button } from '../Button/Button'
 import { fileApi } from '../../lib/api'
